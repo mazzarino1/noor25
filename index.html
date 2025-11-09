@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Itinerari Autisti - Route Navigator</title>
+    <style>
+        :root {
+            /* Primitive Color Tokens */
+            --color-white: rgba(255, 255, 255, 1);
+            --color-black: rgba(0, 0, 0, 1);
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-gray-200: rgba(245, 245, 245, 1);
+            --color-gray-300: rgba(167, 169, 169, 1);
+            --color-gray-400: rgba(119, 124, 124, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-brown-600: rgba(94, 82, 64, 1);
+            --color-charcoal-700: rgba(31, 33, 33, 1);
+            --color-charcoal-800: rgba(38, 40, 40, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-400: rgba(45, 166, 178, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-teal-700: rgba(26, 104, 115, 1);
+            --color-teal-800: rgba(41, 150, 161, 1);
+            --color-red-400: rgba(255, 84, 89, 1);
+            --color-red-500: rgba(192, 21, 47, 1);
+            --color-orange-400: rgba(230, 129, 97, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+
+            --color-brown-600-rgb: 94, 82, 64;
+            --color-teal-500-rgb: 33, 128, 141;
+            --color-slate-900-rgb: 19, 52, 59;
+            --color-slate-500-rgb: 98, 108, 113;
+
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+            --color-primary-active: var(--color-teal-700);
+            --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+            --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+
+            --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 20px;
+            --font-size-2xl: 24px;
+            --font-weight-medium: 500;
+            --font-weight-semibold: 600;
+            --line-height-normal: 1.5;
+            --line-height-tight: 1.2;
+
+            --space-8: 8px;
+            --space-12: 12px;
+            --space-16: 16px;
+            --space-20: 20px;
+            --space-24: 24px;
+            --space-32: 32px;
+
+            --radius-base: 8px;
+            --radius-lg: 12px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-gray-400-rgb: 119, 124, 124;
+                --color-teal-300-rgb: 50, 184, 198;
+                --color-gray-300-rgb: 167, 169, 169;
+                --color-gray-200-rgb: 245, 245, 245;
+
+                --color-background: var(--color-charcoal-700);
+                --color-surface: var(--color-charcoal-800);
+                --color-text: var(--color-gray-200);
+                --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+                --color-primary-active: var(--color-teal-800);
+                --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+                --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            font-size: var(--font-size-base);
+            line-height: var(--line-height-normal);
+            color: var(--color-text);
+            background-color: var(--color-background);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: var(--space-20);
+        }
+
+        .header {
+            text-align: center;
+            padding: var(--space-32) var(--space-20);
+            margin-bottom: var(--space-24);
+        }
+
+        .header h1 {
+            font-size: var(--font-size-2xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text);
+            margin-bottom: var(--space-8);
+            line-height: var(--line-height-tight);
+        }
+
+        .header p {
+            font-size: var(--font-size-base);
+            color: var(--color-text-secondary);
+            margin: 0;
+        }
+
+        .search-box {
+            margin-bottom: var(--space-24);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--space-16);
+            font-size: var(--font-size-base);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-base);
+            background-color: var(--color-surface);
+            color: var(--color-text);
+            font-family: var(--font-family-base);
+        }
+
+        .search-input:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .routes-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-16);
+        }
+
+        .route-card {
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-card-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-20);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s ease;
+        }
+
+        .route-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .route-header {
+            margin-bottom: var(--space-16);
+        }
+
+        .route-name {
+            font-size: var(--font-size-xl);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-text);
+            margin-bottom: var(--space-8);
+            line-height: var(--line-height-tight);
+        }
+
+        .route-description {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            margin-bottom: var(--space-12);
+        }
+
+        .route-details {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-12);
+            margin-bottom: var(--space-20);
+        }
+
+        .route-detail {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-12);
+        }
+
+        .route-detail-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+        }
+
+        .route-detail-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: var(--color-text-secondary);
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .route-detail-content {
+            flex: 1;
+        }
+
+        .route-detail-label {
+            font-size: var(--font-size-sm);
+            font-weight: var(--font-weight-medium);
+            color: var(--color-text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .route-detail-text {
+            font-size: var(--font-size-base);
+            color: var(--color-text);
+            line-height: 1.4;
+        }
+
+        .route-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-8);
+            padding: var(--space-16) var(--space-32);
+            min-height: 48px;
+            font-size: var(--font-size-base);
+            font-weight: var(--font-weight-semibold);
+            color: var(--color-white);
+            background-color: var(--color-primary);
+            border: none;
+            border-radius: var(--radius-base);
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+            font-family: var(--font-family-base);
+        }
+
+        .route-button:hover {
+            background-color: var(--color-primary-hover);
+        }
+
+        .route-button:active {
+            background-color: var(--color-primary-active);
+        }
+
+        .route-button svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .no-routes {
+            text-align: center;
+            padding: var(--space-32);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-base);
+        }
+
+        .footer {
+            text-align: center;
+            padding: var(--space-32) var(--space-20);
+            margin-top: var(--space-32);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: var(--space-12);
+            }
+
+            .header {
+                padding: var(--space-24) var(--space-12);
+            }
+
+            .header h1 {
+                font-size: var(--font-size-xl);
+            }
+
+            .route-card {
+                padding: var(--space-16);
+            }
+
+            .route-name {
+                font-size: var(--font-size-lg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🚗 Itinerari Autisti</h1>
+            <p>Seleziona un itinerario per aprire la navigazione su Google Maps</p>
+        </header>
+
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="searchInput" 
+                class="search-input" 
+                placeholder="Cerca itinerario..."
+                aria-label="Cerca itinerario"
+            >
+        </div>
+
+        <div id="routesList" class="routes-list">
+            <!-- Routes will be dynamically inserted here -->
+        </div>
+
+        <div id="noRoutes" class="no-routes" style="display: none;">
+            Nessun itinerario trovato
+        </div>
+
+        <footer class="footer">
+            <p>Tocca "Apri in Google Maps" per avviare la navigazione</p>
+        </footer>
+    </div>
+
+    <script>
+        // Route data
+        const routes = [
+            {
+                id: 1,
+                name: "Centro - Aeroporto Malpensa",
+                origin: "Piazza del Duomo, Milano, Italia",
+                destination: "Aeroporto di Malpensa, 21010 Ferno VA, Italia",
+                description: "Dal centro di Milano all'aeroporto"
+            },
+            {
+                id: 2,
+                name: "Stazione Centrale - Porto",
+                origin: "Milano Centrale, Piazza Duca d'Aosta, Milano, Italia",
+                destination: "Porto di Genova, Via Milano, Genova, Italia",
+                description: "Dalla stazione al porto"
+            },
+            {
+                id: 3,
+                name: "Hotel Centro - Fiera Milano",
+                origin: "Hotel Principe di Savoia, Piazza della Repubblica, Milano, Italia",
+                destination: "Fiera Milano, Strada Statale Sempione, Rho, Italia",
+                description: "Dall'hotel alla fiera"
+            },
+            {
+                id: 4,
+                name: "Ufficio - Centro Commerciale",
+                origin: "Piazza Gae Aulenti, Milano, Italia",
+                destination: "Centro Commerciale Arese, Via Luraghi, Arese, Italia",
+                description: "Dall'ufficio al centro commerciale"
+            },
+            {
+                id: 5,
+                name: "Deposito - Centro Distribuzione",
+                origin: "Via Mecenate, 76, Milano, Italia",
+                destination: "Centro Distribuzione, Via Emilia, San Giuliano Milanese, Italia",
+                description: "Dal deposito al centro distribuzione"
+            },
+            {
+                id: 6,
+                name: "Terminal Nord - Terminal Sud",
+                origin: "Aeroporto Linate Terminal, Viale Enrico Forlanini, Milano, Italia",
+                destination: "Aeroporto Malpensa Terminal 2, Ferno, Italia",
+                description: "Tra i terminal aeroportuali"
+            },
+            {
+                id: 7,
+                name: "Parcheggio - Stazione Porta Garibaldi",
+                origin: "Parcheggio Isola, Via Pepe, Milano, Italia",
+                destination: "Stazione Milano Porta Garibaldi, Piazza Sigmund Freud, Milano, Italia",
+                description: "Dal parcheggio alla stazione"
+            },
+            {
+                id: 8,
+                name: "Sede Centrale - Filiale Monza",
+                origin: "Piazza San Babila, Milano, Italia",
+                destination: "Piazza Trento e Trieste, Monza, Italia",
+                description: "Dalla sede alla filiale"
+            },
+            {
+                id: 9,
+                name: "Roma Termini - Aeroporto Fiumicino",
+                origin: "Stazione Roma Termini, Piazza dei Cinquecento, Roma, Italia",
+                destination: "Aeroporto Leonardo da Vinci, Fiumicino, Roma, Italia",
+                description: "Dalla stazione all'aeroporto di Roma"
+            },
+            {
+                id: 10,
+                name: "Colosseo - Città del Vaticano",
+                origin: "Colosseo, Piazza del Colosseo, Roma, Italia",
+                destination: "Piazza San Pietro, Città del Vaticano",
+                description: "Dal Colosseo al Vaticano"
+            }
+        ];
+
+        // Function to generate Google Maps URL
+        function generateMapsUrl(origin, destination) {
+            const baseUrl = 'https://www.google.com/maps/dir/';
+            const params = new URLSearchParams({
+                api: '1',
+                origin: origin,
+                destination: destination,
+                travelmode: 'driving'
+            });
+            return `${baseUrl}?${params.toString()}`;
+        }
+
+        // Function to create route card HTML
+        function createRouteCard(route) {
+            const mapsUrl = generateMapsUrl(route.origin, route.destination);
+            
+            return `
+                <div class="route-card" data-route-id="${route.id}">
+                    <div class="route-header">
+                        <h2 class="route-name">${route.name}</h2>
+                        <p class="route-description">${route.description}</p>
+                    </div>
+                    <div class="route-details">
+                        <div class="route-detail">
+                            <div class="route-detail-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="12" cy="10" r="3"/>
+                                    <path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/>
+                                </svg>
+                            </div>
+                            <div class="route-detail-content">
+                                <div class="route-detail-label">Partenza</div>
+                                <div class="route-detail-text">${route.origin}</div>
+                            </div>
+                        </div>
+                        <div class="route-detail">
+                            <div class="route-detail-icon">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+                                </svg>
+                            </div>
+                            <div class="route-detail-content">
+                                <div class="route-detail-label">Destinazione</div>
+                                <div class="route-detail-text">${route.destination}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="route-button">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                        Apri in Google Maps
+                    </a>
+                </div>
+            `;
+        }
+
+        // Function to render routes
+        function renderRoutes(routesToRender) {
+            const routesList = document.getElementById('routesList');
+            const noRoutes = document.getElementById('noRoutes');
+            
+            if (routesToRender.length === 0) {
+                routesList.innerHTML = '';
+                noRoutes.style.display = 'block';
+            } else {
+                noRoutes.style.display = 'none';
+                routesList.innerHTML = routesToRender.map(route => createRouteCard(route)).join('');
+            }
+        }
+
+        // Function to filter routes based on search
+        function filterRoutes(searchTerm) {
+            const term = searchTerm.toLowerCase().trim();
+            
+            if (!term) {
+                return routes;
+            }
+            
+            return routes.filter(route => {
+                return route.name.toLowerCase().includes(term) ||
+                       route.origin.toLowerCase().includes(term) ||
+                       route.destination.toLowerCase().includes(term) ||
+                       route.description.toLowerCase().includes(term);
+            });
+        }
+
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const filteredRoutes = filterRoutes(e.target.value);
+            renderRoutes(filteredRoutes);
+        });
+
+        // Initial render
+        renderRoutes(routes);
+    </script>
+</body>
+</html>
